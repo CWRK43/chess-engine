@@ -1,0 +1,18 @@
+[package]
+name = "chess-engine-app"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Chess Engine — graphical board (Tauri)"
+
+[lib]
+name = "chess_engine_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+chess-engine = { path = "../crates/engine" }

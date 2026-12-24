@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Engine — موتور شطرنج</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Chess engine in Rust (UCI) with graphical board — play, analyze, export PGN. Bilingual EN/FA.">
+</head>
+<body>
+<header>
+  <h1><span aria-hidden="true">♞</span> <span data-i18n="title">Chess Engine</span></h1>
+  <button id="langBtn" type="button">فارسی</button>
+</header>
+
+<main>
+  <section class="board-wrap">
+    <div class="player-row">
+      <span id="topName" class="player-name"></span>
+      <span id="topCaptured" class="captured" dir="ltr"></span>
+      <span id="topClock" class="clock" dir="ltr"></span>
+    </div>
+    <div class="board-and-eval">
+      <div id="board" role="grid" aria-label="Chess board"></div>
+      <div class="eval-wrap" title="">
+        <div id="evalBar"><div id="evalFill"></div></div>
+        <div id="evalText" dir="ltr">0.0</div>
+      </div>
+    </div>
+    <div class="player-row">
+      <span id="bottomName" class="player-name"></span>
+      <span id="bottomCaptured" class="captured" dir="ltr"></span>
+      <span id="bottomClock" class="clock" dir="ltr"></span>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+
+  <aside class="panel">
+    <div class="controls">
+      <label><span data-i18n="mode">Mode</span>
+        <select id="modeSel">
+          <option value="engine" data-i18n="vsEngine">Play vs engine</option>
+          <option value="two" data-i18n="twoPlayers">Two players</option>
+        </select>
+      </label>
+      <label id="colorLabel"><span data-i18n="playAs">Play as</span>
+        <select id="colorSel">
+          <option value="w" data-i18n="white">White</option>
+          <option value="b" data-i18n="black">Black</option>
+        </select>
+      </label>
+      <label id="levelLabel"><span data-i18n="level">Engine level</span>
+        <select id="levelSel">
+          <option value="1" data-i18n="level1">1 · Beginner</option>
+          <option value="2" data-i18n="level2">2 · Easy</option>
+          <option value="3" selected data-i18n="level3">3 · Medium</option>
+          <option value="4" data-i18n="level4">4 · Hard</option>
+          <option value="5" data-i18n="level5">5 · Master</option>
+        </select>
+      </label>
+      <label><span data-i18n="timer">Clock</span>
+        <select id="timerSel">
+          <option value="0" data-i18n="timerOff">No clock</option>
+          <option value="60">1 min</option>
+          <option value="180">3 min</option>
+          <option value="300">5 min</option>
+          <option value="600">10 min</option>
+        </select>
+      </label>
+    </div>
+    <div class="buttons">
+      <button id="newBtn" type="button" data-i18n="newGame">New game</button>
+      <button id="undoBtn" type="button" data-i18n="undo">Undo</button>
+      <button id="flipBtn" type="button" data-i18n="flip">Flip board</button>
+      <button id="resignBtn" type="button" data-i18n="resign">Resign</button>
+      <button id="drawBtn" type="button" data-i18n="draw">Offer draw</button>
+    </div>
+
+    <h2 data-i18n="moves">Moves</h2>
+    <ol id="moveList" dir="ltr"></ol>
+
+    <h2>PGN</h2>
+    <textarea id="pgnText" rows="6" dir="ltr" spellcheck="false"
+      placeholder="1. e4 e5 2. Nf3 ..."></textarea>
+    <div class="buttons">
+      <button id="exportBtn" type="button" data-i18n="exportPgn">Export PGN</button>
+      <button id="importBtn" type="button" data-i18n="importPgn">Import PGN</button>
+      <button id="copyPgnBtn" type="button" data-i18n="copy">Copy</button>
+      <button id="downloadPgnBtn" type="button" data-i18n="download">Download</button>
+    </div>
+
+    <h2>FEN</h2>
+    <input id="fenText" type="text" dir="ltr" spellcheck="false">
+    <div class="buttons">
+      <button id="loadFenBtn" type="button" data-i18n="loadFen">Load FEN</button>
+      <button id="copyFenBtn" type="button" data-i18n="copyFen">Copy current FEN</button>
+    </div>
+    <p class="hint" data-i18n="hint">Tap a piece, then a highlighted square — or drag it. Everything runs offline on your device.</p>
+  </aside>
+</main>
+
+<div id="promoOverlay" hidden>
+  <div class="promo-box" role="dialog" aria-modal="true">
+    <p data-i18n="promoteTo">Promote to</p>
+    <div id="promoChoices"></div>
+    <button id="promoCancel" type="button" data-i18n="cancel">Cancel</button>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[package]
+name = "chess-engine"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Chess engine in Rust (UCI) with graphical board — play, analyze, export PGN. Bilingual EN/FA."
+
+[lib]
+name = "chess_engine"
+path = "src/lib.rs"
+
+[[bin]]
+name = "chess-engine"
+path = "src/main.rs"

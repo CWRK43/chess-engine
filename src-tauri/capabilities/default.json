@@ -1,0 +1,1 @@
+{"$schema":"../gen/schemas/desktop-schema.json","description":"Minimal: no plugins, no file or network access; analysis is our own single command","identifier":"default","permissions":[],"windows":["main"]}
