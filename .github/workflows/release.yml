@@ -1,0 +1,77 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  # Graphical board installers (Tauri) for Windows, macOS and Linux.
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            args: ""
+          - os: windows-latest
+            args: ""
+          - os: macos-latest
+            args: "--target aarch64-apple-darwin"
+          - os: macos-latest
+            args: "--target x86_64-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: src-tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: "Chess Engine ${{ github.ref_name }}"
+          releaseBody: "Chess engine in Rust (UCI) with a graphical board: play against the engine at five levels, evaluation bar, undo, optional clock, PGN import/export. Bilingual EN/FA, fully offline. Installers are unsigned; your OS may warn on first launch. The standalone UCI engine binaries (chess-engine-*) work in any UCI chess GUI."
+          args: ${{ matrix.args }}
+  # Standalone UCI engine binaries for chess GUIs.
+  uci:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            asset: chess-engine-linux-x86_64
+            exe: chess-engine
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: chess-engine-windows-x86_64.exe
+            exe: chess-engine.exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            asset: chess-engine-macos-arm64
+            exe: chess-engine
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            asset: chess-engine-macos-x86_64
+            exe: chess-engine
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --release -p chess-engine --bin chess-engine --target ${{ matrix.target }}
+      - name: Stage asset
+        shell: bash
+        run: cp "target/${{ matrix.target }}/release/${{ matrix.exe }}" "${{ matrix.asset }}"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: ${{ matrix.asset }}
